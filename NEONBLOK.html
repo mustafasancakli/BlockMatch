@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>NEON BLOK</title>
+<style>
+:root{color-scheme:dark;--bg:#07040f;--panel:#120a24;--text:#e9e4ff;--cs:40px;--g:3px;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;touch-action:none}
+html,body{margin:0;min-height:100%;background:radial-gradient(ellipse at 50% 0%,#2a0f4d 0%,var(--bg) 60%) fixed;color:var(--text);font-family:"Trebuchet MS",system-ui,sans-serif;overflow-x:hidden}
+#app{max-width:460px;margin:0 auto;padding:12px 16px 24px;display:flex;flex-direction:column;align-items:center;gap:14px}
+h1{margin:4px 0 0;font-size:30px;letter-spacing:6px;color:#fff;text-shadow:0 0 8px #0ff,0 0 20px #0ff,0 0 40px #f0f;animation:fl 4s infinite}
+@keyframes fl{0%,92%,100%{opacity:1}94%{opacity:.6}96%{opacity:1}98%{opacity:.7}}
+.hud{display:flex;gap:10px;width:100%;align-items:stretch}
+.box{flex:1;background:var(--panel);border:1px solid #3b2a6e;border-radius:12px;padding:6px 10px;text-align:center;box-shadow:0 0 14px #5b2bff44 inset}
+.box small{display:block;font-size:10px;letter-spacing:2px;color:#9a8fd0}
+.box b{font-size:24px;color:#0ff;text-shadow:0 0 10px #0ff}
+.box.b2 b{color:#ff3df2;text-shadow:0 0 10px #ff3df2}
+#mute{flex:0 0 48px;background:var(--panel);border:1px solid #3b2a6e;border-radius:12px;color:#fff;font-size:20px;cursor:pointer}
+#board{display:grid;grid-template-columns:repeat(8,var(--cs));grid-template-rows:repeat(8,var(--cs));gap:var(--g);padding:8px;background:#0c0618;border:2px solid #0ff;border-radius:16px;box-shadow:0 0 12px #0ff,0 0 40px #0ff6,inset 0 0 24px #0ff3;position:relative}
+#board.shake{animation:sh .45s}
+#board.flash{animation:fb 1.2s}
+@keyframes sh{20%{transform:translate(-5px,3px)}40%{transform:translate(5px,-3px)}60%{transform:translate(-3px,-2px)}80%{transform:translate(3px,2px)}}
+@keyframes fb{30%{box-shadow:0 0 30px #fff,0 0 90px #ff3df2,inset 0 0 60px #fff8;border-color:#fff}}
+.c{border-radius:7px;background:#1a1033;border:1px solid #2b1b52;position:relative}
+.c.f{background:var(--c);border-color:#fff9;box-shadow:0 0 10px var(--c),inset 0 0 8px #fff7;animation:pl .25s}
+@keyframes pl{0%{transform:scale(1.25)}100%{transform:scale(1)}}
+.c.gh{background:var(--c);opacity:.45;border-color:var(--c)}
+.c.ht{outline:2px solid #fff;box-shadow:0 0 14px #fff}
+.c.pop{animation:po .38s forwards}
+@keyframes po{0%{transform:scale(1);filter:brightness(2)}60%{transform:scale(1.3);filter:brightness(4)}100%{transform:scale(0);opacity:0}}
+#tray{display:flex;justify-content:space-around;align-items:center;width:100%;min-height:calc(var(--cs)*3.2);background:#0c0618aa;border:1px solid #3b2a6e;border-radius:16px;padding:8px}
+.slot{width:30%;display:flex;justify-content:center;align-items:center;min-height:calc(var(--cs)*3);cursor:grab}
+.pc{display:grid;gap:2px;pointer-events:none;transition:transform .2s}
+.slot:hover .pc{transform:scale(1.08)}
+.pc i{border-radius:5px;background:transparent}
+.pc i.on{background:var(--c);box-shadow:0 0 9px var(--c),inset 0 0 6px #fff8;border:1px solid #fff8}
+.slot.used{visibility:hidden}
+.drag{position:fixed;z-index:50;pointer-events:none;display:grid;gap:var(--g);filter:drop-shadow(0 0 12px #fff6)}
+.drag i{border-radius:7px;background:transparent}
+.drag i.on{background:var(--c);box-shadow:0 0 14px var(--c),inset 0 0 8px #fff8;border:1px solid #fff}
+canvas{position:fixed;inset:0;pointer-events:none;z-index:60;width:100%;height:100%}
+.txt{position:fixed;z-index:70;pointer-events:none;font-weight:900;color:#fff;text-shadow:0 0 8px #0ff,0 0 18px #ff3df2;animation:up 1s forwards;transform:translateX(-50%);font-size:22px;white-space:nowrap}
+@keyframes up{to{transform:translate(-50%,-70px);opacity:0}}
+#banner{position:fixed;inset:0;z-index:80;display:none;flex-direction:column;align-items:center;justify-content:center;pointer-events:none;text-align:center}
+#banner h2{font-size:clamp(34px,10vw,64px);margin:0;letter-spacing:4px;color:#fff;text-shadow:0 0 10px #ff0,0 0 30px #f0f,0 0 60px #0ff;animation:bn 2.6s forwards}
+#banner p{font-size:20px;margin:10px 0 0;color:#0ff;text-shadow:0 0 12px #0ff;animation:bn 2.6s forwards}
+@keyframes bn{0%{transform:scale(0) rotate(-12deg);opacity:0}15%{transform:scale(1.25) rotate(3deg);opacity:1}25%{transform:scale(1) rotate(0)}85%{opacity:1}100%{transform:scale(1.1);opacity:0}}
+#over{position:fixed;inset:0;z-index:90;background:#07040fdd;display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;backdrop-filter:blur(4px)}
+#over h2{font-size:42px;margin:0;color:#ff3df2;text-shadow:0 0 12px #ff3df2,0 0 30px #ff3df2;letter-spacing:4px}
+#over .s{font-size:22px;color:#0ff;text-shadow:0 0 10px #0ff}
+button.go{margin-top:8px;background:transparent;color:#fff;font-size:20px;font-weight:700;letter-spacing:3px;padding:12px 30px;border:2px solid #0ff;border-radius:50px;cursor:pointer;box-shadow:0 0 14px #0ff,inset 0 0 14px #0ff5;animation:pu 1.4s infinite}
+@keyframes pu{50%{box-shadow:0 0 28px #0ff,inset 0 0 22px #0ff8}}
+.hint{font-size:12px;color:#8a7fc0;text-align:center}
+</style>
+</head>
+<body>
+<div id="app">
+  <h1>NEON BLOK</h1>
+  <div class="hud">
+    <div class="box"><small>SKOR</small><b id="sc">0</b></div>
+    <div class="box b2"><small>REKOR</small><b id="bs">0</b></div>
+    <button id="mute" aria-label="Ses">🔊</button>
+  </div>
+  <div id="board"></div>
+  <div id="tray"></div>
+  <div class="hint">Blokları sürükleyip alana bırak. Satır veya sütunu tamamen doldur, patlat!</div>
+</div>
+<canvas id="fx"></canvas>
+<div id="banner"><h2>TEBRİKLER!</h2><p>TÜM EKRAN TEMİZLENDİ · +150</p></div>
+<div id="over"><h2>OYUN BİTTİ</h2><div class="s">Skor: <span id="fs">0</span></div><div class="s" id="nr" style="color:#ff0"></div><button class="go" id="again">TEKRAR OYNA</button></div>
+<script>
+const N=8,COL=["#00f0ff","#ff3df2","#b6ff00","#ffb000","#9d5cff","#ff3860","#00ff9d"];
+const SH=[[[0,0]],[[0,0],[0,1]],[[0,0],[1,0]],[[0,0],[0,1],[0,2]],[[0,0],[1,0],[2,0]],[[0,0],[0,1],[0,2],[0,3]],[[0,0],[1,0],[2,0],[3,0]],[[0,0],[0,1],[1,0],[1,1]],[[0,0],[0,1],[0,2],[1,0],[1,1],[1,2],[2,0],[2,1],[2,2]],[[0,0],[1,0],[1,1]],[[0,0],[0,1],[1,1]],[[0,0],[0,1],[1,0]],[[0,1],[1,0],[1,1]],[[0,0],[1,0],[2,0],[2,1]],[[0,0],[0,1],[0,2],[1,0]],[[0,0],[0,1],[0,2],[1,1]],[[0,0],[0,1],[1,1],[1,2]],[[0,1],[0,2],[1,0],[1,1]],[[0,0],[0,1],[0,2],[1,2],[2,2]],[[0,0],[0,1],[0,2],[0,3],[0,4]]];
+const $=id=>document.getElementById(id);
+const boardEl=$("board"),tray=$("tray"),cv=$("fx"),ctx=cv.getContext("2d");
+let grid,score,best=0,pieces,combo,lock,drag,cs=40,cells=[];
+try{best=+localStorage.getItem("neonblok_best")||0}catch(e){}
+// ---------- Audio
+let AC=null,muted=false;
+function ac(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(AC&&AC.state==="suspended")AC.resume()}
+function tone(f,t=0,d=.15,type="sine",v=.15,slide=0){if(!AC||muted)return;const o=AC.createOscillator(),g=AC.createGain(),s=AC.currentTime+t;o.type=type;o.frequency.setValueAtTime(f,s);if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(30,f+slide),s+d);g.gain.setValueAtTime(v,s);g.gain.exponentialRampToValueAtTime(.001,s+d);o.connect(g).connect(AC.destination);o.start(s);o.stop(s+d+.02)}
+const SND={
+ pick(){tone(520,0,.08,"triangle",.1)},
+ place(){tone(220,0,.12,"square",.1,-90);tone(440,.02,.08,"triangle",.08)},
+ bad(){tone(150,0,.18,"sawtooth",.1,-60)},
+ clear(n,c){const sc=[523,587,659,784,880,1047,1175,1319];for(let i=0;i<Math.min(8,n*2+2+c);i++)tone(sc[i%8]*(1+Math.floor(i/8)),i*.06,.22,"triangle",.14);tone(130,0,.3,"sawtooth",.08,-60)},
+ win(){[523,659,784,1047,1319,1568,2093].forEach((f,i)=>{tone(f,i*.09,.4,"triangle",.16);tone(f/2,i*.09,.4,"square",.05)});tone(2093,.7,.9,"sine",.14)},
+ over(){[392,330,262,196].forEach((f,i)=>tone(f,i*.22,.4,"sawtooth",.12,-20))}
+};
+$("mute").onclick=()=>{ac();muted=!muted;$("mute").textContent=muted?"🔇":"🔊"};
+// ---------- Setup
+function size(){cs=Math.floor(Math.min(innerWidth-32-16-7*3,440-16-21)/8);document.documentElement.style.setProperty("--cs",cs+"px");cv.width=innerWidth;cv.height=innerHeight}
+addEventListener("resize",size);
+function build(){boardEl.innerHTML="";cells=[];for(let r=0;r<N;r++)for(let c=0;c<N;c++){const d=document.createElement("div");d.className="c";boardEl.appendChild(d);cells.push(d)}}
+function draw(){for(let r=0;r<N;r++)for(let c=0;c<N;c++){const d=cells[r*N+c],v=grid[r][c];d.className="c"+(v?" f":"");d.style.setProperty("--c",v?COL[v-1]:"")}}
+function rnd(){const i=Math.floor(Math.random()*SH.length);return{s:SH[i],col:Math.floor(Math.random()*COL.length)+1,used:false}}
+function dims(s){return[Math.max(...s.map(a=>a[0]))+1,Math.max(...s.map(a=>a[1]))+1]}
+function fits(s,r,c){return s.every(([a,b])=>{const y=r+a,x=c+b;return y>=0&&y<N&&x>=0&&x<N&&!grid[y][x]})}
+function canAny(s){for(let r=0;r<N;r++)for(let c=0;c<N;c++)if(fits(s,r,c))return true;return false}
+function deal(){let tries=0;do{pieces=[rnd(),rnd(),rnd()];tries++}while(!pieces.some(p=>canAny(p.s))&&tries<30);renderTray()}
+function pieceEl(p,u,cls){const [h,w]=dims(p.s),e=document.createElement("div");e.className=cls;e.style.gridTemplateColumns=`repeat(${w},${u}px)`;e.style.gridTemplateRows=`repeat(${h},${u}px)`;e.style.setProperty("--c",COL[p.col-1]);for(let r=0;r<h;r++)for(let c=0;c<w;c++){const i=document.createElement("i");if(p.s.some(a=>a[0]===r&&a[1]===c))i.className="on";e.appendChild(i)}return e}
+function renderTray(){tray.innerHTML="";pieces.forEach((p,i)=>{const s=document.createElement("div");s.className="slot"+(p.used?" used":"");s.appendChild(pieceEl(p,Math.floor(cs*.55),"pc"));s.addEventListener("pointerdown",e=>start(e,i));tray.appendChild(s)})}
+function setScore(v){score=v;$("sc").textContent=v;if(v>best){best=v;$("bs").textContent=v;try{localStorage.setItem("neonblok_best",best)}catch(e){}}}
+function newGame(){grid=Array.from({length:N},()=>Array(N).fill(0));combo=0;lock=false;setScore(0);$("bs").textContent=best;$("over").style.display="none";draw();deal()}
+$("again").onclick=()=>{ac();newGame()};
+// ---------- Drag
+function start(e,i){if(lock||pieces[i].used)return;ac();e.preventDefault();SND.pick();const p=pieces[i],el=pieceEl(p,cs,"drag");el.style.gap="var(--g)";el.style.gridTemplateColumns=el.style.gridTemplateColumns.replace(/\d+px/,cs+"px");document.body.appendChild(el);drag={i,p,el,r:-1,c:-1};move(e)}
+function pos(e){const [h,w]=dims(drag.p.s),st=cs+3,x=e.clientX-w*st/2,y=e.clientY-h*st-(e.pointerType==="mouse"?10:50);drag.el.style.left=x+"px";drag.el.style.top=y+"px";const b=boardEl.getBoundingClientRect(),c=Math.round((x-b.left-8)/st),r=Math.round((y-b.top-8)/st);return[r,c]}
+function move(e){if(!drag)return;const [r,c]=pos(e);drag.r=r;drag.c=c;draw();const ok=fits(drag.p.s,r,c);if(!ok)return;const col=COL[drag.p.col-1];drag.p.s.forEach(([a,b])=>{const d=cells[(r+a)*N+r*0+c+b];d.classList.add("gh");d.style.setProperty("--c",col)});const g=grid.map(x=>x.slice());drag.p.s.forEach(([a,b])=>g[r+a][c+b]=1);const {rows,cols}=full(g);rows.forEach(y=>{for(let x=0;x<N;x++)cells[y*N+x].classList.add("ht")});cols.forEach(x=>{for(let y=0;y<N;y++)cells[y*N+x].classList.add("ht")})}
+function full(g){const rows=[],cols=[];for(let i=0;i<N;i++){if(g[i].every(v=>v))rows.push(i);if(g.every(r=>r[i]))cols.push(i)}return{rows,cols}}
+addEventListener("pointermove",move);
+addEventListener("pointerup",()=>{if(!drag)return;const d=drag;drag=null;d.el.remove();draw();if(fits(d.p.s,d.r,d.c))place(d);else SND.bad()});
+addEventListener("pointercancel",()=>{if(drag){drag.el.remove();drag=null;draw()}});
+// ---------- Game logic
+function place(d){const {p,r,c}=d;p.s.forEach(([a,b])=>grid[r+a][c+b]=p.col);p.used=true;SND.place();draw();p.s.forEach(([a,b])=>cells[(r+a)*N+c+b].style.animation="pl .25s");let gain=p.s.length;const {rows,cols}=full(grid),n=rows.length+cols.length;
+ if(n){combo++;lock=true;const set=new Set();rows.forEach(y=>{for(let x=0;x<N;x++)set.add(y*N+x)});cols.forEach(x=>{for(let y=0;y<N;y++)set.add(y*N+x)});
+  set.forEach(i=>{cells[i].classList.add("pop");burst(cells[i],COL[grid[Math.floor(i/N)][i%N]-1]||"#0ff",n>2?10:6)});
+  const bonus=n*n*10*Math.max(1,combo);gain+=bonus;SND.clear(n,combo);boardEl.classList.remove("shake");void boardEl.offsetWidth;if(n>1)boardEl.classList.add("shake");
+  pop(`+${gain}`+(combo>1?`  KOMBO x${combo}`:n>2?"  HARİKA!":""));
+  setTimeout(()=>{set.forEach(i=>grid[Math.floor(i/N)][i%N]=0);draw();after(true)},380)}
+ else{combo=0;after(false)}
+ setScore(score+gain)}
+function after(cleared){if(cleared&&grid.every(r=>r.every(v=>!v))){setScore(score+150);celebrate()}
+ lock=false;if(pieces.every(p=>p.used))deal();else renderTray();
+ if(!pieces.some(p=>!p.used&&canAny(p.s))){lock=true;setTimeout(gameOver,600)}}
+function gameOver(){SND.over();$("fs").textContent=score;$("nr").textContent=score>=best&&score>0?"★ YENİ REKOR ★":"";$("over").style.display="flex"}
+function pop(t){const b=boardEl.getBoundingClientRect(),e=document.createElement("div");e.className="txt";e.textContent=t;e.style.left=b.left+b.width/2+"px";e.style.top=b.top+b.height/2+"px";document.body.appendChild(e);setTimeout(()=>e.remove(),1000)}
+function celebrate(){SND.win();const bn=$("banner");bn.style.display="none";void bn.offsetWidth;bn.style.display="flex";boardEl.classList.remove("flash");void boardEl.offsetWidth;boardEl.classList.add("flash");
+ for(let k=0;k<7;k++)setTimeout(()=>{const x=innerWidth*(.15+Math.random()*.7),y=innerHeight*(.15+Math.random()*.4),col=COL[k%COL.length];for(let i=0;i<50;i++){const a=Math.random()*6.28,s=2+Math.random()*6;parts.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,l:1,col,z:2+Math.random()*3})}},k*180);
+ setTimeout(()=>bn.style.display="none",2700)}
+// ---------- Particles
+const parts=[];
+function burst(el,col,n){const r=el.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;for(let i=0;i<n;i++){const a=Math.random()*6.28,s=1+Math.random()*5;parts.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-1,l:1,col,z:2+Math.random()*3})}}
+function loop(){ctx.clearRect(0,0,cv.width,cv.height);ctx.globalCompositeOperation="lighter";for(let i=parts.length-1;i>=0;i--){const p=parts[i];p.x+=p.vx;p.y+=p.vy;p.vy+=.12;p.vx*=.99;p.l-=.018;if(p.l<=0){parts.splice(i,1);continue}ctx.globalAlpha=p.l;ctx.fillStyle=p.col;ctx.shadowColor=p.col;ctx.shadowBlur=12;ctx.beginPath();ctx.arc(p.x,p.y,p.z*p.l+.5,0,6.28);ctx.fill()}ctx.globalAlpha=1;requestAnimationFrame(loop)}
+size();build();newGame();loop();
+</script>
+</body>
+</html>
